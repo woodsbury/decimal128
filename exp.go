@@ -331,7 +331,7 @@ func Exp2(d Decimal) Decimal {
 	var expInt int16
 
 	if dSigInt != 0 {
-		if dSigInt > exponentBias+maxDigits {
+		if dSigInt > (exponentBias+maxDigits)*10/3 {
 			if d.Signbit() {
 				return zero(false)
 			}
