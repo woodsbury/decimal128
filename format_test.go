@@ -216,6 +216,39 @@ func TestFormat(t *testing.T) {
 	}
 }
 
+func TestFormatHalfway(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		txt  string
+		prec int
+		want string
+	}{
+		{"0.5", 0, "0"},
+		{"-0.5", 0, "-0"},
+		{"1.5", 0, "2"},
+		{"2.5", 0, "2"},
+		{"0.51", 0, "1"},
+		{"0.05", 1, "0.0"},
+		{"0.15", 1, "0.2"},
+		{"0.005", 2, "0.00"},
+		{"0.015", 2, "0.02"},
+		{"0.0050000000000000000000000000001", 2, "0.01"},
+	}
+
+	for _, tc := range tests {
+		val := MustParse(tc.txt)
+
+		if res := Format(val, 'f', tc.prec); res != tc.want {
+			t.Errorf("Format(%s, f, %d) = %s, want %s", tc.txt, tc.prec, res, tc.want)
+		}
+
+		if res := fmt.Sprintf("%.*f", tc.prec, val); res != tc.want {
+			t.Errorf("fmt.Sprintf(%%.%df, %s) = %s, want %s", tc.prec, tc.txt, res, tc.want)
+		}
+	}
+}
+
 func BenchmarkAppend(b *testing.B) {
 	tests := []struct {
 		name string

@@ -761,8 +761,9 @@ func (d *digits) round(prec int) {
 	}
 
 	up := false
-	if d.ndig > 1 && d.ndig == prec+1 && d.dig[prec] == '5' {
-		up = (d.dig[prec-1]-'0')%2 != 0
+	if d.ndig == prec+1 && d.dig[prec] == '5' {
+		// If no digits are left, the digit to round to is an even 0.
+		up = prec > 0 && (d.dig[prec-1]-'0')%2 != 0
 	} else {
 		up = d.dig[prec] >= '5'
 	}
