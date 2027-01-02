@@ -228,10 +228,6 @@ func (d Decimal) Round(dp int, mode RoundingMode) Decimal {
 		return d
 	}
 
-	if iexp < dp-maxDigits {
-		return zero(d.Signbit())
-	}
-
 	var trunc int8
 	var digit uint64
 
@@ -243,7 +239,10 @@ func (d Decimal) Round(dp int, mode RoundingMode) Decimal {
 		sig, digit = sig.div10()
 
 		if sig[0]|sig[1]|digit == 0 {
-			return zero(d.Signbit())
+			// All digits have been rounded off, but the value isn't zero so some
+			// rounding modes still need to round away from it.
+			iexp = min(dp, maxBiasedExponent+1)
+			break
 		}
 
 		iexp++
@@ -251,6 +250,10 @@ func (d Decimal) Round(dp int, mode RoundingMode) Decimal {
 
 	neg := d.Signbit()
 	sig, exp = mode.round(false, neg, sig, int16(iexp), trunc, digit)
+
+	if sig[0]|sig[1] == 0 {
+		return zero(neg)
+	}
 
 	if exp > maxBiasedExponent {
 		return inf(neg)
